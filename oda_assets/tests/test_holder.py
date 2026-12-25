@@ -6,6 +6,7 @@ from frappe.desk.form.save import savedocs
 from frappe.tests import IntegrationTestCase
 
 from oda_assets import lifecycle
+from oda_assets.oda_assets.doctype.it_asset_holder.it_asset_holder import get_user_details
 from oda_assets.tests.utils import make_holder, make_laptop, make_user
 
 
@@ -26,6 +27,32 @@ class TestHolder(IntegrationTestCase):
 		# Any number of people may have no login.
 		make_holder("nologin1@oda.test", "No Login One", login=False)
 		make_holder("nologin2@oda.test", "No Login Two", login=False)
+
+	def test_name_and_email_come_from_the_login(self):
+		make_user("itmanager@oda.test", "IT Asset Manager")
+		frappe.get_doc("User", make_user("login@oda.test")).update(
+			{"first_name": "Lina", "last_name": "Dev"}
+		).save()
+		frappe.set_user("itmanager@oda.test")
+		self.assertEqual(
+			get_user_details("login@oda.test"), {"full_name": "Lina Dev", "work_email": "login@oda.test"}
+		)
+		new = {"doctype": "IT Asset Holder", "status": "Active", "__islocal": 1, "name": "new-holder"}
+		savedocs(frappe.as_json({**new, "user": "login@oda.test"}), "Save")
+		doc = frappe.get_doc("IT Asset Holder", {"user": "login@oda.test"})
+		self.assertEqual((doc.full_name, doc.work_email), ("Lina Dev", "login@oda.test"))
+		# Typing over them has no effect, also when the form is bypassed.
+		sent = json.loads(frappe.as_json(doc))
+		sent.update({"full_name": "Someone Else", "work_email": "else@oda.test"})
+		savedocs(frappe.as_json(sent), "Save")
+		doc.reload()
+		self.assertEqual((doc.full_name, doc.work_email), ("Lina Dev", "login@oda.test"))
+		# Without a login, both are still required.
+		self.assertRaises(frappe.MandatoryError, frappe.get_doc({**new, "name": None}).insert)
+		frappe.set_user("Administrator")
+		for user in (make_user("ittech@oda.test", "IT Asset User"), "login@oda.test"):
+			frappe.set_user(user)
+			self.assertRaises(frappe.PermissionError, get_user_details, "itmanager@oda.test")
 
 	def test_a_person_who_left_gets_no_assets(self):
 		gone = make_holder("gone@oda.test", "Gone Already", status="Left")

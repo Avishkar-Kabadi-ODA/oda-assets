@@ -11,10 +11,15 @@ def summary(asset_type: str | None = None) -> dict:
 	filters = {"owned_by_oda": 1}
 	if asset_type:
 		filters["asset_type"] = asset_type
-	rows = frappe.get_all("IT Asset", filters=filters, fields=["status", "purchase_date", "purchase_price"])
+	else:
+		# Headline figures describe what people carry. A chair or a firewall would distort utilization.
+		filters["issuable"] = 1
+	rows = frappe.get_all(
+		"IT Asset", filters=filters, fields=["status", "purchase_date", "purchase_price", "issuable"]
+	)
 	in_service = [r for r in rows if r.status in IN_SERVICE]
 	count = lambda s: sum(r.status == s for r in in_service)  # noqa: E731
-	issuable = len(in_service) - count(RESERVED)
+	issuable = sum(r.issuable for r in in_service) - count(RESERVED)
 	ages = [date_diff(today(), r.purchase_date) / 365.25 for r in in_service if r.purchase_date]
 	return {
 		"total": len(rows),

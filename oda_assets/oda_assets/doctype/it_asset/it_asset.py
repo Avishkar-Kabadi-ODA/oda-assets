@@ -3,11 +3,11 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.model.naming import getseries
 from frappe.utils import add_years, cint, getdate, today
 
 from oda_assets.constants import AVAILABLE, OUT_OF_SERVICE
 from oda_assets.events import log_event
+from oda_assets.tags import continue_after, next_tag, peek_tag, split_tag
 
 # Written by lifecycle.py only.
 CONTROLLED = (
@@ -30,7 +30,7 @@ CONTROLLED = (
 	"event_count",
 	"last_event_hash",
 )
-COMPUTED = ("has_data_gaps", "data_gaps", "end_of_life_date", "baseline_checked_on")
+COMPUTED = ("issuable", "has_data_gaps", "data_gaps", "end_of_life_date", "baseline_checked_on")
 BASELINE = (
 	"operating_system",
 	"disk_encrypted",
@@ -39,6 +39,21 @@ BASELINE = (
 	"screen_lock",
 	"last_patched_on",
 )
+# Fields that only some types use, and the option on the asset type that turns them on.
+TYPE_FIELDS = {
+	"serial_number": "supports_serial_number",
+	"service_tag": "supports_service_tag",
+	"mac_address": "supports_mac_address",
+	"warranty_end_date": "supports_warranty",
+	"specifications": "supports_specifications",
+	"classification": "stores_data",
+	"wipe_pending": "stores_data",
+	"last_wiped_on": "stores_data",
+	"last_wipe_method": "stores_data",
+	"hostname": "is_endpoint",
+	**dict.fromkeys(BASELINE, "is_endpoint"),
+	"baseline_checked_on": "is_endpoint",
+}
 TRIMMED = (
 	"asset_tag",
 	"model",
@@ -48,26 +63,36 @@ TRIMMED = (
 	"mac_address",
 	"order_number",
 	"hostname",
+	"location",
 )
 
 
 class ITAsset(Document):
 	def autoname(self):
-		if not (self.asset_tag or "").strip():
-			self.asset_tag = self.next_tag()
-		self.asset_tag = self.name = self.asset_tag.strip().upper()
+		"""An existing tag is taken as it is. Without one, the chosen series gives the next number."""
+		tag = " ".join((self.asset_tag or "").split()).upper()
+		if tag:
+			series = (split_tag(tag) or [None])[0]
+			known = {row.series for row in self.type_doc().tag_series}
+			self.tag_series = series if series in known else None
+			if frappe.flags.in_import:
+				continue_after([tag])
+		else:
+			tag = self.next_tag()
+		self.asset_tag = self.name = tag
 
 	def next_tag(self) -> str:
-		prefix = (self.type_doc().tag_prefix or "").strip()
-		if not prefix:
+		rows = self.type_doc().tag_series
+		if not rows:
 			frappe.throw(
-				_("Set a Tag Prefix on the asset type {0}, or type the asset tag").format(self.asset_type)
+				_("Add a tag series to the asset type {0}, or type the asset tag").format(self.asset_type)
 			)
-		series = f"{frappe.db.get_single_value('IT Asset Settings', 'tag_base')}{prefix}-"
-		while True:
-			tag = series + getseries(series, 3)
-			if not frappe.db.exists("IT Asset", tag):
-				return tag
+		chosen = (self.tag_series or rows[0].series).strip().upper()
+		row = next((r for r in rows if r.series == chosen), None)
+		if not row:
+			frappe.throw(_("{0} is not a tag series of {1}").format(self.tag_series, self.asset_type))
+		self.tag_series = row.series
+		return next_tag(row.series, row.digits)
 
 	def type_doc(self):
 		return frappe.get_cached_doc("IT Asset Type", self.asset_type)
@@ -98,6 +123,7 @@ class ITAsset(Document):
 		self.normalise()
 		self.check_duplicates()
 		self.check_dates()
+		self.check_type_fields()
 		self.check_required()
 		self.compute()
 
@@ -105,6 +131,7 @@ class ITAsset(Document):
 		if self.is_new() or self.flags.via_lifecycle:
 			return
 		before = self.get_doc_before_save()
+		self.tag_series = before.tag_series
 		for f in CONTROLLED:
 			if cint(self.meta.get_field(f).fieldtype in ("Check", "Int")):
 				changed = cint(self.get(f)) != cint(before.get(f))
@@ -165,24 +192,57 @@ class ITAsset(Document):
 		if self.last_patched_on and getdate(self.last_patched_on) > getdate(today()):
 			frappe.throw(_("{0}: Last Patched On cannot be in the future").format(self.asset_tag))
 
-	def missing_fields(self) -> list[str]:
+	def unused_fields(self) -> list[str]:
+		"""Fields that make no sense for this type, such as the MAC address of a mouse."""
+		t = self.type_doc()
+		unused = [f for f, option in TYPE_FIELDS.items() if not t.get(option)]
+		return [*unused, "location"] if t.issuable else unused
+
+	def check_type_fields(self):
+		"""Nobody can add a value that the type does not use. Values from an import or an old type may stay."""
+		if self.flags.migration or self.flags.via_lifecycle:
+			return
+		before = self.get_doc_before_save()
+		wrong = [
+			f
+			for f in self.unused_fields()
+			if f not in CONTROLLED + COMPUTED
+			and self.get(f) not in (None, "", "Unknown")
+			and str(self.get(f)) != str((before and before.get(f)) or "")
+		]
+		if wrong:
+			frappe.throw(
+				_("Not used for {0}: {1}").format(
+					self.asset_type, ", ".join(_(self.meta.get_label(f)) for f in wrong)
+				)
+			)
+
+	def uses_service_tag(self) -> bool:
+		return bool(
+			self.type_doc().supports_service_tag
+			and self.manufacturer
+			and frappe.get_cached_value("IT Asset Manufacturer", self.manufacturer, "uses_service_tag")
+		)
+
+	def needed_fields(self) -> list[str]:
 		"""Which facts this type and manufacturer must have. Client-owned devices only need an identity."""
 		t = self.type_doc()
-		dell_style = t.supports_service_tag and frappe.get_cached_value(
-			"IT Asset Manufacturer", self.manufacturer, "uses_service_tag"
-		)
-		needed = ["model"]
-		if dell_style:
+		needed = ["manufacturer", "model"] if t.requires_details else []
+		if self.uses_service_tag():
 			needed.append("service_tag")
 		elif t.requires_serial_number:
 			needed.append("serial_number")
 		if t.requires_mac_address:
 			needed.append("mac_address")
 		if self.owned_by_oda:
-			needed.append("purchase_date")
+			if t.requires_details:
+				needed.append("purchase_date")
 			if t.requires_warranty:
 				needed.append("warranty_end_date")
-		return [f for f in needed if not self.get(f)]
+		return needed
+
+	def missing_fields(self) -> list[str]:
+		return [f for f in self.needed_fields() if not self.get(f)]
 
 	def check_required(self):
 		missing = self.missing_fields()
@@ -195,18 +255,27 @@ class ITAsset(Document):
 		if missing:
 			frappe.throw(
 				_("Required for {0} {1}: {2}").format(
-					self.manufacturer, self.asset_type, ", ".join(_(self.meta.get_label(f)) for f in missing)
+					self.manufacturer or "",
+					self.asset_type,
+					", ".join(_(self.meta.get_label(f)) for f in missing),
 				),
 				frappe.MandatoryError,
 			)
 
 	def compute(self):
-		years = cint(frappe.db.get_single_value("IT Asset Settings", "useful_life_years")) or 4
-		self.end_of_life_date = add_years(getdate(self.purchase_date), years) if self.purchase_date else None
+		t = self.type_doc()
+		self.issuable = t.issuable
+		years = cint(t.useful_life_years)
+		if not years and t.requires_details:
+			years = cint(frappe.db.get_single_value("IT Asset Settings", "useful_life_years")) or 4
+		self.end_of_life_date = (
+			add_years(getdate(self.purchase_date), years) if self.purchase_date and years else None
+		)
 		gaps = [self.meta.get_label(f) for f in self.missing_fields()]
-		if self.owned_by_oda and not self.purchase_price:
-			gaps.append("Purchase Price")
+		if not self.purchase_price:
 			self.purchase_price = None
+			if self.owned_by_oda and t.requires_details:
+				gaps.append("Purchase Price")
 		self.data_gaps = ", ".join(gaps)
 		self.has_data_gaps = int(bool(gaps))
 		before = self.get_doc_before_save()
@@ -261,3 +330,32 @@ class ITAsset(Document):
 
 	def before_rename(self, *args, **kwargs):
 		frappe.throw(_("Asset tags cannot be renamed"))
+
+
+@frappe.whitelist()
+def get_form_rules(
+	asset_type: str | None = None, manufacturer: str | None = None, owned_by_oda: int | str = 1
+) -> dict:
+	"""What the form shows for this type. The same rules are enforced when the asset is saved."""
+	frappe.has_permission("IT Asset", "read", throw=True)
+	rules = {
+		"fields": [*TYPE_FIELDS, "location", "manufacturer", "model", "purchase_date"],
+		"unused": [*TYPE_FIELDS, "location"],
+	}
+	if not asset_type or not frappe.db.exists("IT Asset Type", asset_type):
+		return {**rules, "required": [], "series": []}
+	doc = frappe.new_doc("IT Asset")
+	doc.update({"asset_type": asset_type, "manufacturer": manufacturer, "owned_by_oda": cint(owned_by_oda)})
+	rules["unused"] = doc.unused_fields()
+	if not doc.uses_service_tag():
+		rules["unused"].append("service_tag")
+	rules["required"] = doc.needed_fields()
+	if not manufacturer and doc.type_doc().supports_service_tag:
+		# The manufacturer decides which of the two is needed.
+		rules["required"] = [f for f in rules["required"] if f != "serial_number"]
+	rules["series"] = []
+	if frappe.has_permission("IT Asset", "create"):
+		rules["series"] = [
+			{"series": r.series, "next": peek_tag(r.series, r.digits)} for r in doc.type_doc().tag_series
+		]
+	return rules

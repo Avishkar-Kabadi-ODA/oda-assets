@@ -63,8 +63,60 @@ const day = (fieldname, label) => ({
 	max_date: new Date(),
 });
 
+const filled = (value) => value && value !== "Unknown";
+
+// Shows only the fields that this type uses. The server holds the rules and checks them again on save.
+async function apply_rules(frm, type_changed) {
+	const { name, asset_type, manufacturer, owned_by_oda } = frm.doc;
+	const { message: rules } = await frappe.call(
+		"oda_assets.oda_assets.doctype.it_asset.it_asset.get_form_rules",
+		{ asset_type, manufacturer, owned_by_oda }
+	);
+	const now = frm.doc;
+	const stale =
+		now.name !== name || now.asset_type !== asset_type || now.manufacturer !== manufacturer;
+	if (!rules || stale) return;
+
+	for (const field of rules.fields) {
+		const unused = rules.unused.includes(field);
+		if (unused && type_changed && frm.is_new() && filled(now[field]))
+			await frm.set_value(field, null);
+		// A value that is already there stays visible.
+		frm.set_df_property(field, "hidden", unused && !filled(now[field]) ? 1 : 0);
+		frm.set_df_property(
+			field,
+			"reqd",
+			rules.required.includes(field) && !now.is_migrated ? 1 : 0
+		);
+	}
+	if (!frm.is_new()) return;
+	const series = rules.series.map((row) => row.series);
+	frm.series_next = Object.fromEntries(rules.series.map((row) => [row.series, row.next]));
+	frm.set_df_property("tag_series", "options", series);
+	if (!series.includes(now.tag_series)) await frm.set_value("tag_series", series[0] || null);
+	show_next_tag(frm);
+}
+
+function show_next_tag(frm) {
+	const next = frm.series_next?.[frm.doc.tag_series];
+	frm.set_df_property(
+		"asset_tag",
+		"description",
+		next
+			? __("Leave empty to use {0}. Type the tag if the device already has one.", [next])
+			: frm.doc.asset_type
+			? __("This type has no tag series, so type the tag.")
+			: __("Choose the asset type first.")
+	);
+}
+
 frappe.ui.form.on("IT Asset", {
+	asset_type: (frm) => apply_rules(frm, true),
+	manufacturer: (frm) => apply_rules(frm, true),
+	owned_by_oda: (frm) => apply_rules(frm),
+	tag_series: (frm) => show_next_tag(frm),
 	refresh(frm) {
+		apply_rules(frm);
 		frm.set_query("asset_type", () => ({ filters: { disabled: 0 } }));
 		if (frm.is_new()) return;
 		const status = frm.doc.status;
@@ -84,7 +136,7 @@ frappe.ui.form.on("IT Asset", {
 
 		// A reserved asset can go straight to the person it is held for. The server checks who that is.
 		const held = status === "Reserved" && frm.doc.custodian;
-		if ((status === "Available" || held) && !frm.doc.wipe_pending) {
+		if (((status === "Available" && frm.doc.issuable) || held) && !frm.doc.wipe_pending) {
 			act(
 				frm,
 				"Issue",
@@ -155,7 +207,7 @@ frappe.ui.form.on("IT Asset", {
 				{ primary: !!frm.doc.wipe_pending }
 			);
 		}
-		if (status === "Available")
+		if (status === "Available" && frm.doc.issuable)
 			act(frm, "Reserve", "reserve_asset", [
 				holder("Reserve For", {
 					description: __(

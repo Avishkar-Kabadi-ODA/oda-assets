@@ -7,22 +7,32 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "user",
   "full_name",
   "work_email",
-  "department",
   "column_1",
   "status",
-  "user",
-  "unity_employee_id"
+  "department"
  ],
  "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "unique": 1,
+   "ignore_user_permissions": 1,
+   "in_standard_filter": 1,
+   "description": "Choose their login to fill in the name and email. It also lets them see and acknowledge their own assets. Leave empty if they have none."
+  },
   {
    "fieldname": "full_name",
    "fieldtype": "Data",
    "label": "Full Name",
    "reqd": 1,
    "in_list_view": 1,
-   "in_global_search": 1
+   "in_global_search": 1,
+   "read_only_depends_on": "eval:doc.user"
   },
   {
    "fieldname": "work_email",
@@ -33,14 +43,8 @@
    "unique": 1,
    "in_list_view": 1,
    "in_global_search": 1,
-   "description": "Matches this person in the SharePoint import. Alerts about their assets go here."
-  },
-  {
-   "fieldname": "department",
-   "fieldtype": "Data",
-   "label": "Department",
-   "in_list_view": 1,
-   "in_standard_filter": 1
+   "description": "Alerts about their assets go here. The SharePoint import also matches people by it.",
+   "read_only_depends_on": "eval:doc.user"
   },
   {
    "fieldname": "column_1",
@@ -58,20 +62,11 @@
    "search_index": 1
   },
   {
-   "fieldname": "user",
-   "fieldtype": "Link",
-   "label": "User",
-   "options": "User",
-   "unique": 1,
-   "ignore_user_permissions": 1,
-   "in_standard_filter": 1,
-   "description": "Their login. It lets them see and acknowledge their own assets. Optional."
-  },
-  {
-   "fieldname": "unity_employee_id",
+   "fieldname": "department",
    "fieldtype": "Data",
-   "label": "Unity Employee ID",
-   "description": "Leave empty until Unity is connected."
+   "label": "Department",
+   "in_list_view": 1,
+   "in_standard_filter": 1
   }
  ],
  "index_web_pages_for_search": 0,
@@ -87,7 +82,7 @@
    "link_fieldname": "holder"
   }
  ],
- "modified": "2026-12-25 16:00:00.000000",
+ "modified": "2026-12-25 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "ODA Assets",
  "name": "IT Asset Holder",

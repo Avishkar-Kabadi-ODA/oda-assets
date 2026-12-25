@@ -1,0 +1,44 @@
+{
+ "actions": [],
+ "creation": "2026-12-25 19:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "series",
+  "digits"
+ ],
+ "fields": [
+  {
+   "fieldname": "series",
+   "fieldtype": "Data",
+   "label": "Series",
+   "reqd": 1,
+   "in_list_view": 1,
+   "columns": 6,
+   "description": "Everything before the number, for example ODA/PUN/CA/LT-"
+  },
+  {
+   "fieldname": "digits",
+   "fieldtype": "Int",
+   "label": "Digits",
+   "default": "3",
+   "in_list_view": 1,
+   "columns": 2,
+   "description": "3 gives 050"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-25 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Asset Tag Series",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

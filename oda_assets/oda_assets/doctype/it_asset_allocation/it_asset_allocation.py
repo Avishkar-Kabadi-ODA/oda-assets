@@ -47,6 +47,8 @@ class ITAssetAllocation(Document):
 
 	def check_can_issue(self):
 		asset = self.asset_doc
+		if not asset.type_doc().issuable:
+			frappe.throw(_("{0} is fixed equipment and is not issued to people").format(asset.asset_type))
 		if self.assignment_status == ACTIVE and not self.holder:
 			frappe.throw(_("Choose the person who receives the asset"), frappe.MandatoryError)
 		if self.holder:

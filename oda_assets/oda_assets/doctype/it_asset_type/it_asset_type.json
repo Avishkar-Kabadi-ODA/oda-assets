@@ -6,13 +6,23 @@
  "engine": "InnoDB",
  "field_order": [
   "type_name",
-  "tag_prefix",
   "disabled",
-  "column_1",
+  "column_2",
+  "issuable",
+  "useful_life_years",
+  "section_tags",
+  "tag_series",
+  "section_fields",
+  "requires_details",
+  "supports_serial_number",
   "requires_serial_number",
   "supports_service_tag",
+  "supports_mac_address",
   "requires_mac_address",
+  "column_1",
+  "supports_warranty",
   "requires_warranty",
+  "supports_specifications",
   "section_2",
   "is_endpoint",
   "stores_data"
@@ -27,47 +37,112 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "tag_prefix",
-   "fieldtype": "Data",
-   "label": "Tag Prefix",
-   "in_list_view": 1,
-   "description": "For example LT gives ODA/PUN/CA/LT-050. The migration fills this in from existing tags when it is empty."
-  },
-  {
    "fieldname": "disabled",
    "fieldtype": "Check",
    "label": "Disabled",
    "default": "0"
   },
   {
-   "fieldname": "column_1",
+   "fieldname": "column_2",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issuable",
+   "fieldtype": "Check",
+   "label": "Issued to People",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "Untick for furniture and fixed equipment. They get a location instead of an owner, cannot be issued, and are left out of utilization."
+  },
+  {
+   "fieldname": "useful_life_years",
+   "fieldtype": "Int",
+   "label": "Useful Life (Years)",
+   "non_negative": 1,
+   "description": "Empty uses the default in IT Asset Settings. Types that need no manufacturer and model then have no end of life."
+  },
+  {
+   "fieldname": "section_tags",
+   "fieldtype": "Section Break",
+   "label": "Asset tags"
+  },
+  {
+   "fieldname": "tag_series",
+   "fieldtype": "Table",
+   "label": "Tag Series",
+   "options": "IT Asset Tag Series",
+   "description": "The first row is the default for new assets. The SharePoint import adds the series of existing tags."
+  },
+  {
+   "fieldname": "section_fields",
+   "fieldtype": "Section Break",
+   "label": "Fields on the asset form",
+   "description": "Fields that are not used stay hidden for this type."
+  },
+  {
+   "fieldname": "requires_details",
+   "fieldtype": "Check",
+   "label": "Requires Manufacturer, Model and Purchase Date",
+   "default": "1"
+  },
+  {
+   "fieldname": "supports_serial_number",
+   "fieldtype": "Check",
+   "label": "Uses Serial Number",
+   "default": "1"
   },
   {
    "fieldname": "requires_serial_number",
    "fieldtype": "Check",
    "label": "Requires Serial Number",
    "default": "1",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "depends_on": "supports_serial_number"
   },
   {
    "fieldname": "supports_service_tag",
    "fieldtype": "Check",
-   "label": "Supports Service Tag",
-   "default": "0"
+   "label": "Uses Service Tag",
+   "default": "0",
+   "description": "Shown only for manufacturers that use one, such as Dell."
+  },
+  {
+   "fieldname": "supports_mac_address",
+   "fieldtype": "Check",
+   "label": "Uses MAC Address",
+   "default": "0",
+   "description": "For devices with a network connection."
   },
   {
    "fieldname": "requires_mac_address",
    "fieldtype": "Check",
    "label": "Requires MAC Address",
    "default": "0",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "depends_on": "supports_mac_address"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supports_warranty",
+   "fieldtype": "Check",
+   "label": "Uses Warranty End Date",
+   "default": "1"
   },
   {
    "fieldname": "requires_warranty",
    "fieldtype": "Check",
    "label": "Requires Warranty End Date",
-   "default": "0"
+   "default": "0",
+   "depends_on": "supports_warranty"
+  },
+  {
+   "fieldname": "supports_specifications",
+   "fieldtype": "Check",
+   "label": "Uses Specifications",
+   "default": "1"
   },
   {
    "fieldname": "section_2",
@@ -79,19 +154,19 @@
    "fieldtype": "Check",
    "label": "Is a User Endpoint",
    "default": "0",
-   "description": "Security baseline (encryption, malware protection, patching) is tracked for this type."
+   "description": "Shows the security baseline (encryption, malware protection, patching) for this type."
   },
   {
    "fieldname": "stores_data",
    "fieldtype": "Check",
    "label": "Stores Data",
    "default": "0",
-   "description": "A wipe is required before re-issue, and a sanitisation record before disposal."
+   "description": "Shows classification and wipe records. A wipe is required before re-issue, and a sanitisation record before disposal."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-25 16:00:00.000000",
+ "modified": "2026-12-25 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "ODA Assets",
  "name": "IT Asset Type",

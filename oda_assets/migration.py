@@ -23,6 +23,7 @@ from oda_assets.constants import (
 	RESERVED,
 	RETIRED,
 )
+from oda_assets.tags import continue_after, find_series, learn_series, unknown_series
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_ROWS = 5000
@@ -205,7 +206,7 @@ class Migration:
 				a["manufacturer"] = self.manufacturers.get(
 					maker.lower()
 				) or self.new_manufacturers.setdefault(maker.lower(), maker)
-			else:
+			elif not kind or kind.requires_details:
 				self.error(where, _("Manufacturer is empty"))
 			a["purchase_date"] = self.to_date(r.get("purchase_date"), where, _("Purchase Date"))
 			a["warranty_end_date"] = self.to_date(r.get("warranty_end_date"), where, _("Due Date"))
@@ -367,6 +368,9 @@ class Migration:
 				continue
 			state = rows[0]["assignment_status"] if rows else None
 			status = a["status"]
+			kind = self.types.get((a.get("asset_type") or "").lower())
+			if rows and kind and not kind.issuable:
+				self.error(tag, _("{0} is fixed equipment, but it has an open allocation").format(kind.name))
 			a["open_row"] = rows[0] if rows else None
 			if status == IN_USE and state != ACTIVE:
 				self.error(tag, _("In use, but it has no Active allocation"))
@@ -379,7 +383,8 @@ class Migration:
 
 	def figures(self) -> list[tuple]:
 		owned = [a for a in self.assets.values() if a["owned_by_oda"]]
-		in_service = [a for a in owned if a["status"] in IN_SERVICE]
+		fixed = {t.name for t in self.types.values() if not t.issuable}
+		in_service = [a for a in owned if a["status"] in IN_SERVICE and a.get("asset_type") not in fixed]
 		in_use = sum(a["status"] == IN_USE for a in in_service)
 		issuable = len(in_service) - sum(a["status"] == RESERVED for a in in_service)
 		return [
@@ -408,6 +413,11 @@ class Migration:
 			out += table(
 				_("New manufacturers"), [(m, _("will be created")) for m in self.new_manufacturers.values()]
 			)
+		if new_series := unknown_series(self.series()):
+			out += table(
+				_("New tag series"),
+				[(kind, ", ".join(r["series"] for r in rows)) for kind, rows in new_series.items()],
+			)
 		if self.errors:
 			out += table(
 				_("Errors: fix these in SharePoint and export again ({0})").format(len(self.errors)),
@@ -429,7 +439,7 @@ class Migration:
 			frappe.get_doc({"doctype": "IT Asset Manufacturer", "manufacturer_name": name}).insert(
 				ignore_permissions=True
 			)
-		self.learn_prefixes()
+		learn_series(self.series())
 		created = set()
 		for tag, a in self.assets.items():
 			if frappe.db.exists("IT Asset", tag):
@@ -465,33 +475,16 @@ class Migration:
 					"IT Asset", doc.asset, "current_allocation", doc.name, update_modified=False
 				)
 			result["allocations"] += 1
-		self.sync_series()
+		continue_after(self.assets)
 		return result
 
-	def learn_prefixes(self):
-		"""Take the tag prefix of a type from its existing tags, when they all agree."""
-		found = {}
+	def series(self) -> dict:
+		"""The tag series in the file. Client devices carry tags that are not ours, so they are left out."""
+		tags = {}
 		for a in self.assets.values():
-			if m := re.search(r"/([A-Z]+)-\d+$", a["asset_tag"]):
-				found.setdefault(a["asset_type"], set()).add(m.group(1))
-		for kind, prefixes in found.items():
-			if len(prefixes) == 1 and not frappe.db.get_value("IT Asset Type", kind, "tag_prefix"):
-				doc = frappe.get_doc("IT Asset Type", kind)
-				doc.tag_prefix = prefixes.pop()
-				doc.save(ignore_permissions=True)
-
-	def sync_series(self):
-		"""Continue numbering after the highest migrated tag."""
-		highest = {}
-		for tag in self.assets:
-			if m := re.match(r"^(.*-)(\d+)$", tag):
-				highest[m.group(1)] = max(highest.get(m.group(1), 0), int(m.group(2)))
-		for series, number in highest.items():
-			current = frappe.db.sql("select current from `tabSeries` where name = %s for update", series)
-			if not current:
-				frappe.db.sql("insert into `tabSeries` (name, current) values (%s, %s)", (series, number))
-			elif cint(current[0][0]) < number:
-				frappe.db.sql("update `tabSeries` set current = %s where name = %s", (number, series))
+			if a["owned_by_oda"] and a.get("asset_type"):
+				tags.setdefault(a["asset_type"], []).append(a["asset_tag"])
+		return find_series(tags)
 
 
 def files_hash(*contents: bytes) -> str:

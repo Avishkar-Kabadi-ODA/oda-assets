@@ -38,7 +38,7 @@ System Manager alone gives no access to asset records. Assign one of the roles a
 The repository is private, so sign in to GitHub first with an account that has access. Then get the code into your bench, once:
 
 ```bash
-bench get-app https://github.com/Avishkar-Kabadi-ODA/oda-assets.git --branch main
+bench get-app https://github.com/Avishkar-Kabadi-ODA/oda-assets.git --branch version-0.0.2
 ```
 
 Back up, then install it on a site:
@@ -67,8 +67,44 @@ The audit log is signed with the app's own key, `oda_assets_audit_key` in `site_
 1. **IT Asset Settings:** set Default Accountable Owner and Alert Recipients *before* the import, so every migrated asset gets an owner.
 2. **Users:** give the three roles to named people.
 3. **IT Asset Holder:** load the people list (next section).
-4. **IT Asset Type:** Headset, Keyboard-Mouse Combo, Wireless Mouse and Wired Mouse have no tag prefix yet. The import learns each one from existing tags when all tags of the type agree.
+4. **IT Asset Type:** check the tag series and the form fields of each type (see [Asset types and tags](#asset-types-and-tags)).
 5. **Email Account:** set up outgoing email in Frappe. Without it, people get only the in-app alert.
+
+## Asset types and tags
+
+A tag is a series plus a number: `ODA/PUN/CA/LT-` and `050`. Each **IT Asset Type** has its own list of **Tag Series**, for example one per office. The first one is the default.
+
+- **New device:** choose the type, then the series. Leave Asset Tag empty and the app takes the next free number.
+- **Device that already has a tag:** type it. Any existing tag is accepted, also one that fits no series. A tag can be used only once.
+- **Imports** keep every tag as it is. The SharePoint import also adds the series that it finds to the asset types, and numbering continues after the highest tag.
+
+ODA's tag convention is set up on install:
+
+| Group | Types and series |
+|---|---|
+| `ODA/PUN/CA/`, issued to people | Laptop LT, Laptop Power Adapter LPA, Monitor M, Keyboard-Mouse Combo KM, Wireless Mouse and Wired Mouse MS (one shared series), Headset HP, Docking Station DS, Speaker SP, Power Utilities PB |
+| `ODA/PUN/IT/`, network and security equipment | Firewall FW, Network Switch SW, Wireless Access Point AP, Biometric Device BM, Camera SC |
+| `ODA/PUN/OE/`, office equipment | Cupboard SU, Fan FN, Water Dispenser WD, Table WT, Glass Table GT, Chair CH, Workstation WS, Projector PJ, Fridge FR, Oven (none) |
+
+**Oven has no series yet**, because the convention gives it WT, which Table already uses. Add a free one to the type before registering an oven.
+
+The type also decides which fields the asset form shows:
+
+| Type | Fields that others do not have |
+|---|---|
+| Laptop | MAC address, service tag (Dell), specifications, warranty (required), security baseline, classification, wipe |
+| Monitor | Service tag (Dell), specifications |
+| Docking Station | MAC address (optional), specifications |
+| Power adapters and utilities | Specifications. The serial number is optional |
+| Network and security equipment | Location, MAC address (optional), specifications, classification, wipe |
+| Projector, fridge, oven, water dispenser | Location, specifications. Everything else is optional |
+| Furniture and fans | Location. No serial number or warranty, and everything else is optional |
+
+Network and office equipment has **Issued to People** unticked: it has a location instead of an owner, cannot be issued or reserved, and stays out of utilization. Tick it on the type to issue one, for example a projector.
+
+Change this per type under **Fields on the asset form**. The server refuses a value that the type does not use. Values that came from SharePoint, or from before a type was changed, stay visible and are never removed.
+
+New assets in bulk, outside SharePoint, can be loaded with Frappe's **Data Import** and document type **IT Asset**. They all start as Available.
 
 ## Load the people list
 
@@ -76,11 +112,10 @@ Use Frappe's **Data Import** with document type **IT Asset Holder**. The person 
 
 | Column | Notes |
 |---|---|
-| Full Name, Work Email | Required. The email must be unique |
+| User | Their login, if they have one. It lets them see and acknowledge their assets. One holder per login |
+| Full Name, Work Email | Taken from the login when User is filled in. Otherwise both are required. The email must be unique |
 | Department | Text |
 | Status | Active or Left |
-| User | Optional. Their login, so that they can see and acknowledge their assets. One holder per login |
-| Unity Employee ID | Leave empty until Unity is connected |
 
 When someone leaves, set their Holder to **Left**. Nothing does this automatically until Unity is connected. If they still hold assets, you see a warning and IT gets an email. A setting can block the change until everything is returned.
 
@@ -109,6 +144,7 @@ The import runs in one transaction, so it lands completely or not at all. Runnin
 | Active allocation whose owner is not found | Active owner whose Holder record is Left |
 | Duplicate tag, serial, service tag or MAC | Invalid MAC (moved to Condition Notes) |
 | Unreadable or future dates | Price 0 (treated as unknown) |
+| Open allocation on a type that is not issued to people | |
 
 `Scrapped` in SharePoint becomes `Disposed`.
 

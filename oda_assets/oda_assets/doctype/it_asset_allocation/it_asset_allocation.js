@@ -1,6 +1,8 @@
 frappe.ui.form.on("IT Asset Allocation", {
 	setup(frm) {
-		frm.set_query("asset", () => ({ filters: { status: "Available", wipe_pending: 0 } }));
+		frm.set_query("asset", () => ({
+			filters: { status: "Available", wipe_pending: 0, issuable: 1 },
+		}));
 		frm.set_query("holder", () => ({ query: "oda_assets.permissions.holder_query" }));
 	},
 	refresh(frm) {

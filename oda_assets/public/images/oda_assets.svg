@@ -1,5 +1,28 @@
-<svg width="54" height="54" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="54" height="54" rx="15.4286" fill="#0289F7"/>
-<rect x="15.5" y="16.5" width="23" height="15" rx="2" stroke="white" stroke-width="3"/>
-<path d="M12 37H42" stroke="white" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="odaAssetsBg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F46E5" />
+      <stop offset="1" stop-color="#7C3AED" />
+    </linearGradient>
+    <linearGradient id="odaAssetsScreen" x1="22" y1="24" x2="70" y2="66" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#DDE3FF" />
+    </linearGradient>
+    <linearGradient id="odaAssetsTag" x1="58" y1="44" x2="84" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FCD34D" />
+      <stop offset="1" stop-color="#F59E0B" />
+    </linearGradient>
+    <!-- Cuts a gap around the tag, so that the background shows through -->
+    <mask id="odaAssetsGap" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#FFFFFF" />
+      <path d="M57 50a5 5 0 0 1 5-5h11a6 6 0 0 1 4.200 1.800l10 10a6 6 0 0 1 0 8.400L76.200 76.200a6 6 0 0 1-8.400 0l-9-9A6 6 0 0 1 57 63z" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="round" />
+    </mask>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="url(#odaAssetsBg)" />
+  <g mask="url(#odaAssetsGap)">
+    <rect x="19" y="24" width="56" height="39" rx="6" fill="url(#odaAssetsScreen)" />
+    <path d="M11 68h72a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8z" fill="#FFFFFF" />
+  </g>
+  <path d="M57 50a5 5 0 0 1 5-5h11a6 6 0 0 1 4.200 1.800l10 10a6 6 0 0 1 0 8.400L76.200 76.200a6 6 0 0 1-8.400 0l-9-9A6 6 0 0 1 57 63z" fill="url(#odaAssetsTag)" />
+  <circle cx="66" cy="54" r="3.500" fill="#5B3FE8" />
 </svg>

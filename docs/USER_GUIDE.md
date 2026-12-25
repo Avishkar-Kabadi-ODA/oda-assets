@@ -35,8 +35,11 @@ If a device is lost or stolen, tell IT at once. IT records it in the app.
 ### Register an asset
 
 1. Open **Assets** and add a new one.
-2. Choose **Asset Type** and **Manufacturer**. These decide which other fields are required.
-3. Fill in the model, the serial number or service tag, and the other details, then save.
+2. Choose **Asset Type** and **Manufacturer**. The form then shows only the fields that this device needs. A mouse has no MAC address, for example.
+3. Choose the **Tag Series**. Leave **Asset Tag** empty to take the next number, which is shown under the field. If the device already has a tag, type that tag.
+4. Fill in the rest and save.
+
+Furniture, network and other fixed equipment has a **Location** instead of an owner. It has no **Issue** button.
 
 The asset starts as **Available**.
 
@@ -80,8 +83,8 @@ A returned device that stores data shows an orange message and cannot be issued.
 
 ### Add a person, or record that they left
 
-1. Open **Holders** and add the full name, work email and department.
-2. In **User**, choose their login, if they have one.
+1. Open **Holders**, add a new one and choose their login in **User**. The name and email are filled in from it.
+2. If they have no login, leave **User** empty and type the name and email. Add the department if you like.
 3. When they leave, set **Status** to **Left**. **Nobody else does this for you: the app is not connected to HR yet.**
 
 If a leaver still has assets, you see a warning and the alert recipients get an email. Take each asset back with **Return**. To refuse the change until everything is back, turn on **Block Leaving While Assets Are Open** in Settings.
@@ -94,6 +97,13 @@ To load many people at once, see [Load the people list](../README.md#load-the-pe
 2. When it leaves ODA, select **Dispose** and choose the method. A device that stored data also needs how the data was destroyed, and the evidence.
 
 A lost asset can also be disposed of. If a lost or retired asset comes back, use **Actions > Return to Service**.
+
+### Add a tag series or an asset type
+
+1. Open **Types** and choose the type, or add a new one.
+2. Under **Tag Series**, add a row with everything before the number, such as `ODA/MUM/CA/LT-`. The first row is the default.
+3. Under **Fields on the asset form**, tick what this kind of device has.
+4. Untick **Issued to People** for furniture and fixed equipment.
 
 ### Settings worth checking
 
@@ -120,7 +130,7 @@ To check that nobody has altered the audit log, open **Settings** and select **C
 
 | Problem | What to do |
 |---|---|
-| There is no **Issue** button | Check the status. Record the wipe, or release the reservation |
+| There is no **Issue** button | Check the status. Record the wipe, or release the reservation. Fixed equipment is never issued |
 | The menu shows only **My IT Assets** | Your login has no asset role. Ask your administrator |
 | Someone cannot sign in to the desk | Their login needs at least one role with desk access. See [Roles](../README.md#roles) |
 | No emails arrive | Outgoing email must be set up in Frappe. In-app alerts still work |

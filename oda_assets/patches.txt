@@ -2,3 +2,4 @@
 
 [post_model_sync]
 oda_assets.patches.set_up_defaults
+oda_assets.patches.add_tag_series

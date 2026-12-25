@@ -6,7 +6,7 @@ from oda_assets import lifecycle
 ORDINARY = "Test Desk Role"
 
 
-def make_user(email, *roles):
+def make_user(email, *roles, name=None):
 	if not frappe.db.exists("Role", ORDINARY):
 		frappe.get_doc({"doctype": "Role", "role_name": ORDINARY, "desk_access": 1}).insert()
 	if not frappe.db.exists("User", email):
@@ -20,6 +20,8 @@ def make_user(email, *roles):
 			}
 		).insert(ignore_permissions=True)
 	user = frappe.get_doc("User", email)
+	if name:
+		user.first_name = name
 	user.set("roles", [])
 	user.add_roles(*roles)
 	return email
@@ -30,7 +32,7 @@ def make_holder(email, name, status="Active", login=True):
 	if existing := frappe.db.get_value("IT Asset Holder", {"work_email": email}):
 		return existing
 	if login:
-		make_user(email, ORDINARY)
+		make_user(email, ORDINARY, name=name)
 	return (
 		frappe.get_doc(
 			{

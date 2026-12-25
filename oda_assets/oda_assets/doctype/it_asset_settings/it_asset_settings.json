@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "tag_base",
   "useful_life_years",
   "default_accountable_owner",
   "column_1",
@@ -23,13 +22,6 @@
   "acceptable_use_terms"
  ],
  "fields": [
-  {
-   "fieldname": "tag_base",
-   "fieldtype": "Data",
-   "label": "Asset Tag Base",
-   "default": "ODA/PUN/CA/",
-   "reqd": 1
-  },
   {
    "fieldname": "useful_life_years",
    "fieldtype": "Int",
@@ -126,7 +118,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-25 16:00:00.000000",
+ "modified": "2026-12-25 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "ODA Assets",
  "name": "IT Asset Settings",

@@ -45,9 +45,8 @@ A small record of our own, **IT Asset Holder**, replaces it:
 |---|---|
 | Full name, department | Shown on assets and reports |
 | Work email (unique) | Matches people in the SharePoint import, and later in Unity |
-| User | Their login, so they can see and acknowledge their assets. Optional |
+| User | Their login, so they can see and acknowledge their assets. Optional. Fills in the name and email |
 | Status: Active, Left | Stops new issues to people who have left, and starts the return check |
-| Unity employee ID | Empty for now. Filled when Unity is connected |
 
 Assets always point to a Holder, with or without Unity. Connecting Unity then only means keeping this
 list up to date. Asset records, history and reports stay as they are.
@@ -96,6 +95,10 @@ site with the same app key.
 | Missing audit key | Changes, the integrity check and `migrate` stop with an error. No new key is made while events exist |
 | Desk User | Frappe gives it only to users with a role that has desk access. A holder with no such role gets email without a link, and saving the Holder shows a warning |
 | App tile | Opens My IT Assets, the one page every role may open. The dock icon opens the dashboard for asset staff |
+| Employee ID | Left out until Unity is connected, because nobody should have to type it |
+| Tag series | A list per asset type instead of one prefix. ODA's tag convention is the starting list. Any existing tag is accepted, and imports add the series they find |
+| Fixed equipment | Furniture and network equipment has a location, is not issued and stays out of utilization |
+| Asset form | Shows only the fields that the type uses. The type holds the options, and the server enforces them |
 | Access Review report | Returned an error for managers and auditors in the original. Fixed |
 
 ## Phase 4: go live
@@ -118,7 +121,9 @@ site with the same app key.
 
 Steps for both:
 
-1. Match Holders to Employees by work email. List anyone who does not match, for a person to fix.
+1. Add the employee ID to the Holder. It is filled from Frappe HR when a User is chosen (Employee has the same
+   User), together with department and status. Match existing Holders to Employees by work
+   email. List anyone who does not match, for a person to fix.
 2. Unity then owns name, department and status, and those fields become read-only here.
 3. When HR marks someone as Left, the existing return check and alert run. Blocking the exit until assets
    are returned is possible only with option A.

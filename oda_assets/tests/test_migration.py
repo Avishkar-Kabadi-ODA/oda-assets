@@ -150,8 +150,7 @@ class TestMigration(IntegrationTestCase):
 			(laptop.manufacturer, str(laptop.purchase_date), str(laptop.end_of_life_date)),
 			("Dell", "2023-03-27", "2027-03-27"),
 		)
-		# Numbering continues, and the missing prefix was learned.
-		self.assertEqual(frappe.db.get_value("IT Asset Type", "Headset", "tag_prefix"), "HS")
+		# Numbering continues.
 		new = frappe.get_doc(
 			{
 				"doctype": "IT Asset",

@@ -4,7 +4,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, "0.0.1"]
+    branches: [main, "version-*"]
 permissions:
   contents: read
 env:
