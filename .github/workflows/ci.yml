@@ -1,105 +1,54 @@
+# Security gate for every change (ISO 27001:2022 A.8.25, A.8.28, A.8.29).
+# Make "checks" and "tests" required on the main branch, together with one review (A.8.4, A.8.32).
 name: CI
-
 on:
-  push:
-    branches:
-      - 0.0.1
   pull_request:
-
-concurrency:
-  group: 0.0.1-oda_assets-${{ github.event.number }}
-  cancel-in-progress: true
-
+  push:
+    branches: [main, "0.0.1"]
+permissions:
+  contents: read
+env:
+  FRAPPE_VERSION: v16.68.0
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check . && uvx ruff format --check .
+      - run: git clone --depth 1 https://github.com/frappe/semgrep-rules /tmp/semgrep-rules
+      - run: uvx semgrep --metrics=off --error --config /tmp/semgrep-rules/rules oda_assets
   tests:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-    name: Server
-
     services:
-      redis-cache:
-        image: redis:alpine
-        ports:
-          - 13000:6379
-      redis-queue:
-        image: redis:alpine
-        ports:
-          - 11000:6379
       mariadb:
         image: mariadb:11.8
-        env:
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: --health-cmd="mariadb-admin ping" --health-interval=5s --health-timeout=2s --health-retries=3
-
+        env: { MARIADB_ROOT_PASSWORD: root }
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
     steps:
-      - name: Clone
-        uses: actions/checkout@v6
-
-      - name: Find tests
+      - uses: actions/checkout@v4
+        with: { path: oda_assets }
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Install a bench
         run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
-
-      - name: Setup Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          check-latest: true
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-            ${{ runner.os }}-
-
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
-
-      - uses: actions/cache@v4
-        id: yarn-cache
-        with:
-          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
-
-      - name: Install MariaDB Client
+          sudo apt-get update && sudo apt-get install -y mariadb-client libmariadb-dev pkg-config
+          mkdir -p bench/apps bench/sites/assets bench/logs && cd bench
+          git clone -q --depth 1 -b $FRAPPE_VERSION https://github.com/frappe/frappe apps/frappe
+          mv ../oda_assets apps/oda_assets
+          uv venv -q --python 3.14 --seed env
+          uv pip install -q --python env/bin/python -e apps/frappe -e apps/oda_assets
+          (cd apps/frappe && yarn install --frozen-lockfile)
+          printf 'frappe\noda_assets\n' > sites/apps.txt
+          echo '{"db_host":"127.0.0.1","redis_cache":"redis://127.0.0.1:6379","redis_queue":"redis://127.0.0.1:6379","redis_socketio":"redis://127.0.0.1:6379","allow_tests":true}' > sites/common_site_config.json
+      - name: Run the tests
+        working-directory: bench/sites
         run: |
-          sudo apt update
-          sudo apt-get install mariadb-client
-
-      - name: Setup
-        run: |
-          pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
-
-      - name: Install
-        working-directory: /home/runner/frappe-bench
-        run: |
-          bench get-app oda_assets $GITHUB_WORKSPACE
-          bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app oda_assets
-          bench build
-        env:
-          CI: 'Yes'
-
-      - name: Run Tests
-        working-directory: /home/runner/frappe-bench
-        run: |
-          bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app oda_assets
-        env:
-          TYPE: server
+          frappe() { ../env/bin/python -m frappe.utils.bench_helper frappe "$@"; }
+          frappe new-site ci.test --db-root-username root --db-root-password root --admin-password admin --mariadb-user-host-login-scope=% --install-app oda_assets
+          frappe --site ci.test run-tests --app oda_assets

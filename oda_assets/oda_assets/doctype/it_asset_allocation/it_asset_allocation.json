@@ -1,0 +1,334 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-25 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "asset",
+  "holder",
+  "holder_name",
+  "holder_email",
+  "column_1",
+  "assignment_status",
+  "allocation_date",
+  "expected_return_date",
+  "return_date",
+  "section_2",
+  "asset_type",
+  "manufacturer",
+  "column_3",
+  "model",
+  "serial_number",
+  "section_4",
+  "accessories",
+  "issue_condition",
+  "issued_by",
+  "column_5",
+  "return_condition",
+  "returned_to",
+  "remarks",
+  "section_6",
+  "acknowledged",
+  "column_7",
+  "acknowledged_on",
+  "last_alert_on",
+  "section_8",
+  "is_migrated",
+  "legacy_id",
+  "column_9",
+  "legacy_owner",
+  "open_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "label": "Asset Tag",
+   "options": "IT Asset",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "holder",
+   "fieldtype": "Link",
+   "label": "Current Owner",
+   "options": "IT Asset Holder",
+   "set_only_once": 1,
+   "ignore_user_permissions": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "mandatory_depends_on": "eval:doc.assignment_status=='Active' && !doc.is_migrated"
+  },
+  {
+   "fieldname": "holder_name",
+   "fieldtype": "Data",
+   "label": "Owner Name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "holder_email",
+   "fieldtype": "Data",
+   "label": "Owner Email",
+   "options": "Email",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "assignment_status",
+   "fieldtype": "Select",
+   "label": "Assignment Status",
+   "options": "Active\nArchived\nReserved\nRetired",
+   "default": "Active",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "allocation_date",
+   "fieldtype": "Date",
+   "label": "Date of Allocation",
+   "default": "Today",
+   "reqd": 1,
+   "set_only_once": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "expected_return_date",
+   "fieldtype": "Date",
+   "label": "Expected Return Date"
+  },
+  {
+   "fieldname": "return_date",
+   "fieldtype": "Date",
+   "label": "Return Date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "Asset"
+  },
+  {
+   "fieldname": "asset_type",
+   "fieldtype": "Data",
+   "label": "Asset Type",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "manufacturer",
+   "fieldtype": "Data",
+   "label": "Manufacturer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "read_only": 1
+  },
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "label": "Serial Number / Service Tag",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_4",
+   "fieldtype": "Section Break",
+   "label": "Handover"
+  },
+  {
+   "fieldname": "accessories",
+   "fieldtype": "Small Text",
+   "label": "Accessories Issued"
+  },
+  {
+   "fieldname": "issue_condition",
+   "fieldtype": "Small Text",
+   "label": "Condition at Issue",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "issued_by",
+   "fieldtype": "Link",
+   "label": "Issued By",
+   "options": "User",
+   "read_only": 1,
+   "ignore_user_permissions": 1
+  },
+  {
+   "fieldname": "column_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "return_condition",
+   "fieldtype": "Small Text",
+   "label": "Condition at Return",
+   "read_only": 1
+  },
+  {
+   "fieldname": "returned_to",
+   "fieldtype": "Link",
+   "label": "Closed By",
+   "options": "User",
+   "read_only": 1,
+   "ignore_user_permissions": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "label": "Acceptable use"
+  },
+  {
+   "fieldname": "acknowledged",
+   "fieldtype": "Check",
+   "label": "Acknowledged by Holder",
+   "default": "0",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "acknowledged_on",
+   "fieldtype": "Datetime",
+   "label": "Acknowledged On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_alert_on",
+   "fieldtype": "Date",
+   "label": "Last Alert Sent On",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "The last time the holder was asked to acknowledge this asset."
+  },
+  {
+   "fieldname": "section_8",
+   "fieldtype": "Section Break",
+   "label": "Migration",
+   "collapsible": 1,
+   "depends_on": "is_migrated"
+  },
+  {
+   "fieldname": "is_migrated",
+   "fieldtype": "Check",
+   "label": "Migrated from SharePoint",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "legacy_id",
+   "fieldtype": "Data",
+   "label": "SharePoint ID",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "legacy_owner",
+   "fieldtype": "Data",
+   "label": "Owner as in SharePoint",
+   "read_only": 1
+  },
+  {
+   "fieldname": "open_key",
+   "fieldtype": "Data",
+   "label": "Open Key",
+   "hidden": 1,
+   "read_only": 1,
+   "unique": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "description": "Holds the asset tag while the row is open. The unique index is what stops a second open allocation."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-25 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Asset Allocation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "IT Asset Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "IT Asset User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "IT Asset Auditor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Desk User",
+   "read": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "allocation_date",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Blue",
+   "title": "Active"
+  },
+  {
+   "color": "Gray",
+   "title": "Archived"
+  },
+  {
+   "color": "Purple",
+   "title": "Reserved"
+  },
+  {
+   "color": "Orange",
+   "title": "Retired"
+  }
+ ],
+ "track_changes": 1,
+ "autoname": "format:ITA-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "holder_name",
+ "search_fields": "asset,holder_name,assignment_status"
+}

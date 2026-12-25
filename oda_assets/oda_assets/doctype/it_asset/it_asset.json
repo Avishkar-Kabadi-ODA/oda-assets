@@ -1,0 +1,605 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-25 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "asset_tag",
+  "asset_type",
+  "manufacturer",
+  "model",
+  "color",
+  "column_1",
+  "status",
+  "custodian",
+  "custodian_name",
+  "current_allocation",
+  "owned_by_oda",
+  "section_2",
+  "serial_number",
+  "service_tag",
+  "mac_address",
+  "column_3",
+  "specifications",
+  "condition_notes",
+  "section_4",
+  "accountable_owner",
+  "classification",
+  "column_5",
+  "last_verified_on",
+  "last_verified_by",
+  "section_6",
+  "has_data_gaps",
+  "data_gaps",
+  "tab_purchase",
+  "purchase_date",
+  "warranty_end_date",
+  "end_of_life_date",
+  "column_7",
+  "purchase_price",
+  "currency",
+  "order_number",
+  "tab_security",
+  "hostname",
+  "operating_system",
+  "disk_encrypted",
+  "malware_protection",
+  "column_8",
+  "device_managed",
+  "screen_lock",
+  "last_patched_on",
+  "baseline_checked_on",
+  "section_9",
+  "wipe_pending",
+  "column_10",
+  "last_wiped_on",
+  "last_wipe_method",
+  "tab_exit",
+  "retired_on",
+  "retirement_reason",
+  "incident_reference",
+  "column_11",
+  "disposed_on",
+  "disposal_method",
+  "sanitisation_method",
+  "sanitisation_evidence",
+  "tab_system",
+  "is_migrated",
+  "event_count",
+  "last_event_hash"
+ ],
+ "fields": [
+  {
+   "fieldname": "asset_tag",
+   "fieldtype": "Data",
+   "label": "Asset Tag",
+   "unique": 1,
+   "set_only_once": 1,
+   "in_global_search": 1,
+   "description": "Leave empty to generate the next tag for this type."
+  },
+  {
+   "fieldname": "asset_type",
+   "fieldtype": "Link",
+   "label": "Asset Type",
+   "options": "IT Asset Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "manufacturer",
+   "fieldtype": "Link",
+   "label": "Manufacturer",
+   "options": "IT Asset Manufacturer",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "in_list_view": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Data",
+   "label": "Color"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Available\nIn use\nIn repair\nReserved\nRetired\nLost\nDisposed",
+   "default": "Available",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "no_copy": 1,
+   "description": "Set by the lifecycle actions, never typed."
+  },
+  {
+   "fieldname": "custodian",
+   "fieldtype": "Link",
+   "label": "Current Owner",
+   "options": "IT Asset Holder",
+   "read_only": 1,
+   "ignore_user_permissions": 1,
+   "search_index": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "custodian_name",
+   "fieldtype": "Data",
+   "label": "Current Owner Name",
+   "read_only": 1,
+   "in_list_view": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "current_allocation",
+   "fieldtype": "Link",
+   "label": "Current Allocation",
+   "options": "IT Asset Allocation",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "owned_by_oda",
+   "fieldtype": "Check",
+   "label": "Owned by ODA",
+   "default": "1",
+   "in_standard_filter": 1,
+   "description": "Untick for client or rented devices. They stay in the register but are left out of fleet figures."
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "Identification"
+  },
+  {
+   "fieldname": "serial_number",
+   "fieldtype": "Data",
+   "label": "Serial Number",
+   "in_global_search": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "service_tag",
+   "fieldtype": "Data",
+   "label": "Service Tag",
+   "in_global_search": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "mac_address",
+   "fieldtype": "Data",
+   "label": "MAC Address",
+   "mask": 1,
+   "no_copy": 1,
+   "description": "Saved as AA:BB:CC:DD:EE:FF"
+  },
+  {
+   "fieldname": "column_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "specifications",
+   "fieldtype": "Small Text",
+   "label": "Specifications"
+  },
+  {
+   "fieldname": "condition_notes",
+   "fieldtype": "Small Text",
+   "label": "Condition Notes",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_4",
+   "fieldtype": "Section Break",
+   "label": "Accountability"
+  },
+  {
+   "fieldname": "accountable_owner",
+   "fieldtype": "Link",
+   "label": "Accountable Owner",
+   "options": "User",
+   "ignore_user_permissions": 1,
+   "description": "Who answers for this asset, as opposed to who carries it."
+  },
+  {
+   "fieldname": "classification",
+   "fieldtype": "Select",
+   "label": "Information Classification",
+   "options": "\nPublic\nInternal\nConfidential\nRestricted",
+   "description": "Highest classification of information the asset may hold."
+  },
+  {
+   "fieldname": "column_5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_verified_on",
+   "fieldtype": "Date",
+   "label": "Last Physically Verified On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_verified_by",
+   "fieldtype": "Link",
+   "label": "Last Verified By",
+   "options": "User",
+   "read_only": 1,
+   "ignore_user_permissions": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_6",
+   "fieldtype": "Section Break",
+   "label": "Data gaps",
+   "collapsible": 1,
+   "depends_on": "eval:doc.has_data_gaps"
+  },
+  {
+   "fieldname": "has_data_gaps",
+   "fieldtype": "Check",
+   "label": "Has Data Gaps",
+   "default": "0",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "data_gaps",
+   "fieldtype": "Small Text",
+   "label": "Missing Information",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_purchase",
+   "fieldtype": "Tab Break",
+   "label": "Purchase and Warranty"
+  },
+  {
+   "fieldname": "purchase_date",
+   "fieldtype": "Date",
+   "label": "Purchase Date"
+  },
+  {
+   "fieldname": "warranty_end_date",
+   "fieldtype": "Date",
+   "label": "Warranty End Date"
+  },
+  {
+   "fieldname": "end_of_life_date",
+   "fieldtype": "Date",
+   "label": "End of Life Date",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Purchase date plus the useful life in IT Asset Settings."
+  },
+  {
+   "fieldname": "column_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "purchase_price",
+   "fieldtype": "Currency",
+   "label": "Purchase Price",
+   "permlevel": 1,
+   "options": "currency",
+   "non_negative": 1,
+   "description": "Leave empty when unknown. Never enter 0."
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "default": "INR",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "order_number",
+   "fieldtype": "Data",
+   "label": "Order Number",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "tab_security",
+   "fieldtype": "Tab Break",
+   "label": "Security Baseline"
+  },
+  {
+   "fieldname": "hostname",
+   "fieldtype": "Data",
+   "label": "Hostname",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "operating_system",
+   "fieldtype": "Data",
+   "label": "Operating System and Version"
+  },
+  {
+   "fieldname": "disk_encrypted",
+   "fieldtype": "Select",
+   "label": "Disk Encrypted",
+   "options": "Unknown\nYes\nNo",
+   "default": "Unknown",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "malware_protection",
+   "fieldtype": "Select",
+   "label": "Malware Protection Active",
+   "options": "Unknown\nYes\nNo",
+   "default": "Unknown",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "device_managed",
+   "fieldtype": "Select",
+   "label": "Enrolled in Device Management",
+   "options": "Unknown\nYes\nNo",
+   "default": "Unknown",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "screen_lock",
+   "fieldtype": "Select",
+   "label": "Automatic Screen Lock",
+   "options": "Unknown\nYes\nNo",
+   "default": "Unknown",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_patched_on",
+   "fieldtype": "Date",
+   "label": "Last Patched On",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "baseline_checked_on",
+   "fieldtype": "Date",
+   "label": "Baseline Checked On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_9",
+   "fieldtype": "Section Break",
+   "label": "Data wipe"
+  },
+  {
+   "fieldname": "wipe_pending",
+   "fieldtype": "Check",
+   "label": "Wipe Pending",
+   "default": "0",
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "no_copy": 1,
+   "description": "Set when a data-bearing asset is returned. Blocks re-issue until a wipe is recorded."
+  },
+  {
+   "fieldname": "column_10",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_wiped_on",
+   "fieldtype": "Date",
+   "label": "Last Wiped On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_wipe_method",
+   "fieldtype": "Data",
+   "label": "Last Wipe Method",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_exit",
+   "fieldtype": "Tab Break",
+   "label": "Retirement and Disposal"
+  },
+  {
+   "fieldname": "retired_on",
+   "fieldtype": "Date",
+   "label": "Out of Service On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "retirement_reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "incident_reference",
+   "fieldtype": "Data",
+   "label": "Incident Reference",
+   "no_copy": 1,
+   "description": "Helpdesk ticket for a lost or stolen asset."
+  },
+  {
+   "fieldname": "column_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "disposed_on",
+   "fieldtype": "Date",
+   "label": "Disposed On",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "disposal_method",
+   "fieldtype": "Data",
+   "label": "Disposal Method",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sanitisation_method",
+   "fieldtype": "Data",
+   "label": "Sanitisation Method",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "sanitisation_evidence",
+   "fieldtype": "Small Text",
+   "label": "Sanitisation Evidence",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_system",
+   "fieldtype": "Tab Break",
+   "label": "Audit"
+  },
+  {
+   "fieldname": "is_migrated",
+   "fieldtype": "Check",
+   "label": "Migrated from SharePoint",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "event_count",
+   "fieldtype": "Int",
+   "label": "Audit Events",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_event_hash",
+   "fieldtype": "Data",
+   "label": "Last Event Hash",
+   "read_only": 1,
+   "hidden": 1,
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [
+  {
+   "group": "History",
+   "link_doctype": "IT Asset Allocation",
+   "link_fieldname": "asset"
+  },
+  {
+   "group": "History",
+   "link_doctype": "IT Asset Event",
+   "link_fieldname": "asset"
+  }
+ ],
+ "modified": "2026-12-25 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Asset",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "IT Asset Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "mask": 1
+  },
+  {
+   "role": "IT Asset Manager",
+   "read": 1,
+   "write": 1,
+   "permlevel": 1
+  },
+  {
+   "role": "IT Asset User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1,
+   "mask": 1
+  },
+  {
+   "role": "IT Asset Auditor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "mask": 1
+  },
+  {
+   "role": "IT Asset Auditor",
+   "read": 1,
+   "permlevel": 1
+  },
+  {
+   "role": "Desk User",
+   "read": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [
+  {
+   "color": "Green",
+   "title": "Available"
+  },
+  {
+   "color": "Blue",
+   "title": "In use"
+  },
+  {
+   "color": "Orange",
+   "title": "In repair"
+  },
+  {
+   "color": "Purple",
+   "title": "Reserved"
+  },
+  {
+   "color": "Gray",
+   "title": "Retired"
+  },
+  {
+   "color": "Red",
+   "title": "Lost"
+  },
+  {
+   "color": "Gray",
+   "title": "Disposed"
+  }
+ ],
+ "track_changes": 0,
+ "autoname": "field:asset_tag",
+ "naming_rule": "By fieldname",
+ "title_field": "asset_tag",
+ "search_fields": "asset_type,manufacturer,model,custodian_name"
+}

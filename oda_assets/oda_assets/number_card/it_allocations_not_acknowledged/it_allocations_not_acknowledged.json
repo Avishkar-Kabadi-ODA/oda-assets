@@ -1,0 +1,21 @@
+{
+ "creation": "2026-12-25 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "filters_json": "[[\"IT Asset Allocation\", \"assignment_status\", \"=\", \"Active\"], [\"IT Asset Allocation\", \"acknowledged\", \"=\", 0]]",
+ "dynamic_filters_json": "[]",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "IT Allocations Not Acknowledged",
+ "modified": "2026-12-25 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Allocations Not Acknowledged",
+ "owner": "Administrator",
+ "show_percentage_stats": 0,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type",
+ "document_type": "IT Asset Allocation"
+}

@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-25 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "type_name",
+  "tag_prefix",
+  "disabled",
+  "column_1",
+  "requires_serial_number",
+  "supports_service_tag",
+  "requires_mac_address",
+  "requires_warranty",
+  "section_2",
+  "is_endpoint",
+  "stores_data"
+ ],
+ "fields": [
+  {
+   "fieldname": "type_name",
+   "fieldtype": "Data",
+   "label": "Asset Type",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tag_prefix",
+   "fieldtype": "Data",
+   "label": "Tag Prefix",
+   "in_list_view": 1,
+   "description": "For example LT gives ODA/PUN/CA/LT-050. The migration fills this in from existing tags when it is empty."
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled",
+   "default": "0"
+  },
+  {
+   "fieldname": "column_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "requires_serial_number",
+   "fieldtype": "Check",
+   "label": "Requires Serial Number",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "supports_service_tag",
+   "fieldtype": "Check",
+   "label": "Supports Service Tag",
+   "default": "0"
+  },
+  {
+   "fieldname": "requires_mac_address",
+   "fieldtype": "Check",
+   "label": "Requires MAC Address",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "requires_warranty",
+   "fieldtype": "Check",
+   "label": "Requires Warranty End Date",
+   "default": "0"
+  },
+  {
+   "fieldname": "section_2",
+   "fieldtype": "Section Break",
+   "label": "Security"
+  },
+  {
+   "fieldname": "is_endpoint",
+   "fieldtype": "Check",
+   "label": "Is a User Endpoint",
+   "default": "0",
+   "description": "Security baseline (encryption, malware protection, patching) is tracked for this type."
+  },
+  {
+   "fieldname": "stores_data",
+   "fieldtype": "Check",
+   "label": "Stores Data",
+   "default": "0",
+   "description": "A wipe is required before re-issue, and a sanitisation record before disposal."
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-25 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Asset Type",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "IT Asset Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "IT Asset User",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "IT Asset Auditor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "autoname": "field:type_name",
+ "naming_rule": "By fieldname",
+ "document_type": "Setup"
+}

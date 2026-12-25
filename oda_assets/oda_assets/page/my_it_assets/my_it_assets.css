@@ -1,0 +1,38 @@
+.my-it-assets {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: var(--margin-md);
+	padding: var(--padding-md);
+}
+.my-it-assets .my-it-assets-empty {
+	grid-column: 1 / -1;
+	padding: var(--padding-xl);
+	text-align: center;
+}
+.my-it-assets .my-it-assets-card {
+	padding: var(--padding-md);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+}
+.my-it-assets .my-it-assets-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--margin-xs);
+	margin-bottom: var(--margin-xs);
+	font-weight: 600;
+}
+.my-it-assets dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px var(--margin-md);
+	margin: var(--margin-sm) 0;
+}
+.my-it-assets dt {
+	font-weight: 400;
+	color: var(--text-muted);
+}
+.my-it-assets dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}

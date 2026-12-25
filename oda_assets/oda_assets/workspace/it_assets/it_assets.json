@@ -1,0 +1,222 @@
+{
+ "app": "oda_assets",
+ "charts": [],
+ "content": "[{\"id\": \"c0\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Assets In Service\", \"col\": 3}}, {\"id\": \"c1\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Assets In Use\", \"col\": 3}}, {\"id\": \"c2\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Assets Available\", \"col\": 3}}, {\"id\": \"c3\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Asset Utilization\", \"col\": 3}}, {\"id\": \"c4\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Asset Compliance Gap Count\", \"col\": 3}}, {\"id\": \"c5\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Assets Awaiting Wipe\", \"col\": 3}}, {\"id\": \"c6\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Assets With Data Gaps\", \"col\": 3}}, {\"id\": \"c7\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"IT Allocations Not Acknowledged\", \"col\": 3}}, {\"id\": \"sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"g0\", \"type\": \"card\", \"data\": {\"card_name\": \"Register\", \"col\": 4}}, {\"id\": \"g1\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 4}}, {\"id\": \"g2\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-25 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "laptop",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "IT Assets",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Register",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset",
+   "link_count": 0,
+   "link_to": "IT Asset",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Allocation",
+   "link_count": 0,
+   "link_to": "IT Asset Allocation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Holder",
+   "link_count": 0,
+   "link_to": "IT Asset Holder",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Event",
+   "link_count": 0,
+   "link_to": "IT Asset Event",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "IT Asset Fleet Summary",
+   "link_count": 0,
+   "link_to": "IT Asset Fleet Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "IT Asset Compliance Gaps",
+   "link_count": 0,
+   "link_to": "IT Asset Compliance Gaps",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "IT Asset Lifecycle",
+   "link_count": 0,
+   "link_to": "IT Asset Lifecycle",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "IT Asset Access Review",
+   "link_count": 0,
+   "link_to": "IT Asset Access Review",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Settings",
+   "link_count": 0,
+   "link_to": "IT Asset Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Type",
+   "link_count": 0,
+   "link_to": "IT Asset Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Manufacturer",
+   "link_count": 0,
+   "link_to": "IT Asset Manufacturer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "IT Asset Import",
+   "link_count": 0,
+   "link_to": "IT Asset Import",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-25 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ODA Assets",
+ "name": "IT Assets",
+ "number_cards": [
+  {
+   "label": "IT Assets In Service",
+   "number_card_name": "IT Assets In Service"
+  },
+  {
+   "label": "IT Assets In Use",
+   "number_card_name": "IT Assets In Use"
+  },
+  {
+   "label": "IT Assets Available",
+   "number_card_name": "IT Assets Available"
+  },
+  {
+   "label": "IT Asset Utilization",
+   "number_card_name": "IT Asset Utilization"
+  },
+  {
+   "label": "IT Asset Compliance Gap Count",
+   "number_card_name": "IT Asset Compliance Gap Count"
+  },
+  {
+   "label": "IT Assets Awaiting Wipe",
+   "number_card_name": "IT Assets Awaiting Wipe"
+  },
+  {
+   "label": "IT Assets With Data Gaps",
+   "number_card_name": "IT Assets With Data Gaps"
+  },
+  {
+   "label": "IT Allocations Not Acknowledged",
+   "number_card_name": "IT Allocations Not Acknowledged"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "IT Asset Manager"
+  },
+  {
+   "role": "IT Asset User"
+  },
+  {
+   "role": "IT Asset Auditor"
+  }
+ ],
+ "sequence_id": 60.0,
+ "shortcuts": [],
+ "title": "IT Assets",
+ "type": "Workspace"
+}
